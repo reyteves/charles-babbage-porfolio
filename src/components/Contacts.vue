@@ -29,11 +29,9 @@
                             <a href="https://github.com/cbabbage0991" id="github"><i class="fab fa-github"></i></a>
                         </div>
                         <button type="submit" class="submit-btn pl-5 pr-5" :disabled="isLoading">{{isLoading ? "Sending..." : "Submit"}}</button>
-<div class="d-flex justify-content-end mt-2">
-  <div ref="recaptchaContainer"></div>
-</div>
-
-
+                    </div>
+                    <div class="d-flex justify-content-end mt-2">
+                        <div ref="recaptchaContainer"></div>
                     </div>
                 </form>
 
@@ -44,7 +42,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
 import {Notyf} from "notyf";
 import "notyf/notyf.min.css";
 
@@ -57,7 +55,7 @@ const isLoading = ref(false);
 
 const notyf = new Notyf();
 
-const SIT_KEY = "6LeFSEksAAAAAAvVeDfUn3tjbH4EgQqczO71PBPH";
+const SITE_KEY = "6LeFSEksAAAAAAvVeDfUn3tjbH4EgQqczO71PBPH";
 const recaptchaContainer = ref(null);
 const recaptchaWidgetId = ref(null);
 const recaptchaToken = ref('');
@@ -132,13 +130,22 @@ const submitForm = async () => {
         name: name.value,
         email: email.value,
         message: message.value,
+        "g-recaptcha-response": recaptchaToken.value,
       }),
     });
     const result = await response.json();
     if (result.success) {
       console.log(result);
+      resetRecaptcha();
+      name.value = "";
+      email.value = "";
+      message.value = "";
       isLoading.value = false;
       notyf.success("Message sent");
+    } else {
+      console.error('Submission failed:', result);
+      isLoading.value = false;
+      notyf.error(result.message || "Message failed to send");
     }
   } catch (error) {
     console.log(error);
